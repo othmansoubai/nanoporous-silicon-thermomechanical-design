@@ -1,0 +1,5 @@
+label,seed,atoms,kappa_published_seed,kappa_this_run,kappa_one_cell_profile,mean_T_K,T_hot_minus_cold_K,interface_share_pct,max_cell_SE_K,junction_share_signed_pct,junction_share_SE_pct,median_cell_SE_K,cell_scatter_within_layer_K,cell_noise_rms_K
+E_4x3_d0,12345,19248,4.7810,4.7810,4.7582,300.824,35.051,24.27,5.952,24.27,1.18,1.815,2.044,2.097
+E_4x3_d4,12345,19084,2.0818,2.0818,2.0717,303.711,65.555,47.55,7.155,47.55,3.22,1.950,2.399,2.235
+G_3x5_d3,12345,17792,1.6072,1.6072,1.5987,304.895,81.574,56.99,6.643,56.99,0.41,2.068,2.600,2.401
+DES1_5x3_s3,12345,17792,1.5322,1.5322,1.5325,307.721,83.297,55.24,6.237,55.24,2.31,2.152,2.793,2.436

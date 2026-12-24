@@ -1,0 +1,3 @@
+# Keep the files of the article byte for byte (their checksums are published)
+article/** -text
+README_dataset_2026-11.md -text

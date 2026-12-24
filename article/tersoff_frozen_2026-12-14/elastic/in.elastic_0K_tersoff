@@ -1,0 +1,75 @@
+# =============================================================================
+# in.elastic_0K - 0-K elastic response of pristine Si with the Tersoff T3 (SiCGe.tersoff, Si(C))
+# (review item A3: elastic constants of the second potential, for comparison with SW).
+# Part 1: relax the diamond lattice at zero pressure.
+# Part 2: C11 and C12 from four small uniaxial STRAINS along x (y, z fixed),
+#         atoms relaxed at each strain:  C11 = -dPxx/deps, C12 = -dPyy/deps.
+# Part 3: E_[100] directly: uniaxial STRESS along x (y, z relaxed to zero stress),
+#         the protocol of the tensile runs without temperature.
+# Pressures are in bar (metal units); elastic_0K.py does the fits.
+# =============================================================================
+units          metal
+boundary       p p p
+atom_style     atomic
+lattice        diamond 5.431
+region         box block 0 4 0 4 0 4
+create_box     1 box
+create_atoms   1 box
+mass           1 28.0855
+pair_style     tersoff
+pair_coeff     * * SiCGe.tersoff Si(C)
+thermo_style   custom step pe pxx pyy pzz lx ly lz
+thermo_modify  format float %.10g
+min_style      cg
+
+# ---- Part 1: zero-pressure lattice ------------------------------------------
+fix            br all box/relax iso 0.0 vmax 0.001
+minimize       0.0 1.0e-12 10000 100000
+unfix          br
+minimize       0.0 1.0e-12 10000 100000
+print          ">>> ATOMS $(atoms)"
+print          ">>> A0 $(lx/4:%.8f) $(ly/4:%.8f) $(lz/4:%.8f)"
+print          ">>> P0 $(pxx:%.6f) $(pyy:%.6f) $(pzz:%.6f)"
+write_restart  ref_0K.restart
+
+# ---- Part 2: uniaxial strain along x ------------------------------------------
+variable       eps index -0.001 -0.0005 0.0005 0.001
+label          strain_loop
+clear
+units          metal
+boundary       p p p
+atom_style     atomic
+read_restart   ref_0K.restart
+pair_style     tersoff
+pair_coeff     * * SiCGe.tersoff Si(C)
+thermo_style   custom step pe pxx pyy pzz lx ly lz
+min_style      cg
+change_box     all x scale $(1.0+v_eps:%.10f) remap
+minimize       0.0 1.0e-12 10000 100000
+print          ">>> STRAIN ${eps} $(pxx:%.6f) $(pyy:%.6f) $(pzz:%.6f)"
+next           eps
+jump           SELF strain_loop
+
+# ---- Part 3: uniaxial stress along x (y and z relaxed to zero stress) -------
+variable       eps2 index -0.001 -0.0005 0.0005 0.001
+label          stress_loop
+clear
+units          metal
+boundary       p p p
+atom_style     atomic
+read_restart   ref_0K.restart
+pair_style     tersoff
+pair_coeff     * * SiCGe.tersoff Si(C)
+thermo_style   custom step pe pxx pyy pzz lx ly lz
+min_style      cg
+variable       lx0 equal $(lx:%.12f)
+variable       ly0 equal $(ly:%.12f)
+change_box     all x scale $(1.0+v_eps2:%.10f) remap
+fix            br all box/relax y 0.0 z 0.0 vmax 0.001
+minimize       0.0 1.0e-12 10000 100000
+unfix          br
+minimize       0.0 1.0e-12 10000 100000
+print          ">>> USTRESS ${eps2} $(pxx:%.6f) $(pyy:%.6f) $(pzz:%.6f) $(ly/v_ly0-1.0:%.10f)"
+next           eps2
+jump           SELF stress_loop
+print          ">>> DONE_ELASTIC_0K"

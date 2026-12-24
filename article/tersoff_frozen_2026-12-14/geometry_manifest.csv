@@ -1,0 +1,5 @@
+label,pAxlo,pAxhi,pAylo,pAyhi,pBxlo,pBxhi,pBylo,pByhi,expected_remaining_atoms,expected_porosity_pct,phase
+E_4x3_d0,0,4,0,3,0,4,0,3,19248,21.6796875,E_stagger
+E_4x3_d4,0,4,0,3,4,8,4,7,19084,22.347005208333332,E_stagger
+F_6x2_d2,0,6,0,2,2,8,2,4,18979,22.774251302083332,F_orientation
+F_2x6_d2,0,2,0,6,2,4,2,8,18979,22.774251302083332,F_orientation

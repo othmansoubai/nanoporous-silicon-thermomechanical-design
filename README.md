@@ -1,64 +1,37 @@
-# Nanoporous silicon thermomechanical design
+# Nanoporous silicon: thermal conductivity and directional stiffness
 
-**Current research dataset: 22 measured geometries, with prospective surrogate validation.** This public repository contains selected numerical data and code for molecular-dynamics-based geometry control of thermal transport and directional stiffness in nanoporous silicon, alongside exploratory Gaussian-process (GP) modeling and multi-objective design analysis.
+Data, LAMMPS inputs and scripts for the article
 
-The combined study comprises **17 original training geometries** (including pristine bulk silicon), the historically inverse-designed **INV1** candidate, and **four new orientation-validation structures**. There are three independently seeded thermal and mechanical MD runs per geometry: **66 NEMD runs and 66 tensile runs** overall.
+> O. Soubai, Y. Abouelhanoune, M. Taibi, *Geometry-controlled thermal conductivity and directional stiffness in nanoporous silicon: molecular dynamics and prospective surrogate-guided design*.
 
-**Transport and loading directions differ:** thermal conductivity is measured in the **z** direction (κ_z) and elastic modulus in the **x** direction (E_x). The data reflect finite simulation cells and the classical Stillinger–Weber interatomic potential; they are not experimentally validated or length-converged bulk silicon properties.
+The article is not published yet. Its reference will be added here.
 
-## Main results
+**Everything that belongs to the article is in [`article/`](article/). Start with [`article/README.md`](article/README.md).**
 
-- **INV1 (historical inverse-design case):** corrected κ_z = **2.5352 ± 0.0430 W/(m·K)** and E_x = **68.394 ± 0.152 GPa**, mean ± sample SD from three seeds. INV1 meets **neither** original hard simultaneous target (κ_z ≤ 2.4 W/(m·K) and E_x ≥ 70 GPa).
-- **Prospective GP property validation:** Four new pore geometries were evaluated in two equal-porosity rotation pairs *after* GP predictions were frozen. The wide structures show approximately **41.0%** and **53.2%** higher measured E_x than their tall counterparts. Corresponding κ_z differences in the sample means are **−0.42%** and **−5.25%**. With three seeds, these comparisons do **not** establish formal conductivity equivalence.
-- **Predictive limits:** The frozen GP correctly predicts the direction of the mechanical orientation contrast but underestimates its size. The four new geometries validate *property prediction*, not a newly GP-optimized inverse-design structure. INV1 is historical; comparing it to the updated four-descriptor GP is retrospective.
-- **Multi-objective summary:** the 22 measured means contain **10 mean-value non-dominated structures**, with Pareto classification based on means rather than statistically propagated dominance probabilities.
+## What the article studies
 
-## Data: current version and provenance
+- 24 silicon cells of 8 × 8 × 48 unit cells: one pristine cell and 23 porous cells with two alternating rectangular pores.
+- For each cell, the thermal conductivity along z (κ_z, reverse non-equilibrium molecular dynamics) and Young's modulus along x (E_x, tensile simulations), with three independent runs each.
+- Two further cells, DES3 and DES4, selected by a Gaussian-process model. Their predictions were recorded with checksums on 3 December 2026, before the cells were simulated.
 
-| File | Meaning |
-| --- | --- |
-| [`data/processed/corrected_22_measured_geometries.csv`](data/processed/corrected_22_measured_geometries.csv) | **Current** 22-structure mean κ_z and E_x dataset |
-| [`data/processed/pareto_front_22_mean_values.csv`](data/processed/pareto_front_22_mean_values.csv) | **Current** 10-member measured mean-value front |
-| [`data/processed/pass7_seed_results_all12.csv`](data/processed/pass7_seed_results_all12.csv) | Individual results for four new geometries × three seeds per property |
-| [`data/processed/pass7_summary_all4.csv`](data/processed/pass7_summary_all4.csv) | Means, sample SDs, frozen GP predictions and signed relative errors |
-| [`data/jobs/pass7_geometry_manifest.csv`](data/jobs/pass7_geometry_manifest.csv) | Construction coordinates for the four prospective orientation geometries |
-| [`data/processed/all_18_corrected.csv`](data/processed/all_18_corrected.csv) | **Historical** 17 training structures plus held-out INV1 |
-| [`data/processed/training_17_corrected.csv`](data/processed/training_17_corrected.csv) | Baseline training dataset |
-| [`data/processed/thermal_runs_51_with_QC.csv`](data/processed/thermal_runs_51_with_QC.csv) | Original 51 NEMD seed observations and analysis diagnostics |
-| [`data/processed/mechanical_runs_54.csv`](data/processed/mechanical_runs_54.csv) | Original 54 tensile seed results including INV1 |
-| [`data/processed/pareto_front_18.csv`](data/processed/pareto_front_18.csv) | **Historical** nine-member front for only 18 structures |
-
-Older inputs and analysis scripts are kept to preserve scientific provenance. The repository does **not** claim that earlier 18-geometry scripts already regenerate the updated 22-geometry figures. [`SHA256SUMS_RELEASE.txt`](SHA256SUMS_RELEASE.txt) records the historical repository's previous release content and should not be treated as a checksum manifest for this new 22-geometry revision.
-
-## Reproduce public-data results and figures
-
-Recommended Python 3.11 with packages in [`requirements.txt`](requirements.txt):
+## Check the numbers
 
 ```bash
-python -m pip install -r requirements.txt
-python analysis/validate_public_update.py
-python analysis/make_public_figures.py --only all
+python -m pip install numpy scipy
+python article/verify_article.py
 ```
 
-Each new public-data figure has its own function/slot inside [`analysis/make_public_figures.py`](analysis/make_public_figures.py):
+The script recomputes κ_z of every run from its temperature profile, then the main numbers of the article, and ends with `ALL CHECKS PASSED`. It takes a few seconds and writes nothing.
 
-1. `geometry()` → `fig_pass10_matched_footprints.pdf`
-2. `orientation_seeds()` → `fig_pass10_pass7_per_seed.pdf`
-3. `pareto22()` → `fig_pareto22_public.pdf`
-4. `nemd_sensitivity()` → `fig_pass10_nemd_window_sensitivity.pdf`
+## The other folders: earlier dataset (October–November 2026)
 
-See [`docs/FIGURE_REPRODUCIBILITY.md`](docs/FIGURE_REPRODUCIBILITY.md) and [`docs/PASS7_VALIDATION.md`](docs/PASS7_VALIDATION.md) for mappings and scientific qualifications. Earlier sources and their analysis remain in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
+`analysis/`, `data/`, `docs/`, `figures/`, `geometry/` and `inputs/` hold the dataset published here before the article: 17 geometries, the cell INV1 and four orientation cells. They are kept unchanged, as a record and because the design script of the article reads some of these files. Their description is in [`README_dataset_2026-11.md`](README_dataset_2026-11.md).
 
-## Raw simulation data and limitations
+- **Used in the article:** the pristine cell, INV1 and the four orientation cells (ORI25, ORI35). The predictions recorded before the simulation of the orientation cells and of DES1 and DES2 are in [`data/frozen_predictions/`](data/frozen_predictions/).
+- **Not used in the article:** the 16 other porous geometries.
 
-The original numerical-reduction archive and full Pass 7 raw MD trajectories, frozen pre-MD predictions, SLURM logs, and unpublished manuscript files are maintained by the authors **outside this public GitHub repository**. Consequently, plots dependent on those raw files cannot be fully regenerated from this lightweight public repository alone. Public checksums confirm the integrity of the two Pass 7 numerical CSVs, but do not imply all raw MD inputs are publicly distributed.
+## Contact and reuse
 
-Three-seed sample standard deviations quantify seed-to-seed variation; they are not confidence bounds or a complete uncertainty budget. The finite MD cells, system length, limited geometry families, and preliminary GP transfer limit the generality of conclusions.
+ELLIT Lab, EST Tetouan, Abdelmalek Essaadi University, Morocco. Corresponding author: Othman Soubai, othman.soubai@etu.uae.ac.ma.
 
-## Citation, authors and licensing
-
-**Manuscript status:** under author review, not yet accepted. Until a journal publication or curated DOI is available, reference the **exact Git commit** used for the results. No DOI has been assigned to this revision.
-
-Othman Soubai, Younes Abouelhanoune, Mohammed Taibi — LSA Laboratory, ENSAH, Abdelmalek Essaâdi University, Morocco. Corresponding author: othman.soubai@etu.uae.ac.ma.
-
-No new license has been selected for the original code and numerical data; public access does not itself grant broad redistribution rights. The redistribution terms for third-party `inputs/Si.sw` still require separate confirmation.
+No licence has been chosen yet. Please contact the corresponding author before reusing the data or the code. `Si.sw` is the Stillinger–Weber parameter file distributed with LAMMPS.

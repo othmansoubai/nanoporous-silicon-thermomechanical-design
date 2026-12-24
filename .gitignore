@@ -20,3 +20,6 @@ geometry/generated_structures/
 # Windows local upload helper and its notes are not research files.
 UPLOAD_TO_GITHUB.cmd
 WINDOWS_UPLOAD_INSTRUCTIONS.txt
+
+# Local output of the article scripts.
+output/

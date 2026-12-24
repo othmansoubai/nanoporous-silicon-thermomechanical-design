@@ -1,0 +1,5 @@
+label,pAxlo,pAxhi,pAylo,pAyhi,pBxlo,pBxhi,pBylo,pByhi,expected_remaining_atoms,expected_porosity_pct,seed,published_kappa_seed_W_mK,role
+E_4x3_d0,0,4,0,3,0,4,0,3,19248,21.6796875,12345,4.780966744144367,stagger d = 0: pores A and B stacked (52 of 64 columns pore-free)
+E_4x3_d4,0,4,0,3,4,8,4,7,19084,22.347005208333332,12345,2.0817562457380596,stagger d = 4: pores A and B offset (40 of 64 columns pore-free)
+G_3x5_d3,0,3,0,5,3,6,3,8,17792,27.604166666666668,12345,1.6071930622199628,orientation pair P5 tall (symmetry check)
+DES1_5x3_s3,0,5,0,3,3,8,3,6,17792,27.604166666666668,12345,1.5322291134270132,orientation pair P5 wide (symmetry check)

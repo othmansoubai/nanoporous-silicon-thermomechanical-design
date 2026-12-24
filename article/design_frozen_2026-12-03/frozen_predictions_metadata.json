@@ -1,0 +1,78 @@
+{
+  "utc_generated": "2026-12-03T20:45:55.042566+00:00",
+  "sklearn": "1.8.0",
+  "numpy": "1.26.4",
+  "training_labels": [
+    "INV1_AR2.5_s37",
+    "ORI35_T_s2",
+    "ORI35_W_s2",
+    "ORI25_T_s1",
+    "ORI25_W_s1",
+    "DES1_5x3_s3",
+    "DES2_5x4_s2",
+    "E_4x3_d0",
+    "E_4x3_d1",
+    "E_4x3_d2",
+    "E_4x3_d3",
+    "E_4x3_d4",
+    "F_3x2_d1",
+    "F_2x3_d1",
+    "F_6x2_d2",
+    "F_2x6_d2",
+    "F_3x4_d3",
+    "G_2x5_d3",
+    "G_3x5_d3",
+    "G_4x5_d2",
+    "H_2x2_d1",
+    "H_2.5x2.5_d4",
+    "H_5x5_d3"
+  ],
+  "features": [
+    "phi_actual",
+    "projected_obstruction",
+    "orientation_chi",
+    "shift_mag_uc"
+  ],
+  "kappa_pristine": 10.80656050900978,
+  "E_pristine": 97.6174616048179,
+  "region_of_interest": {
+    "kappa_max": 4.322624203603912,
+    "E_min": 39.04698464192717,
+    "kappa_fraction": 0.4,
+    "E_fraction": 0.4
+  },
+  "monte_carlo": {
+    "samples": 20000,
+    "seed": 20261115
+  },
+  "validation": {
+    "kappa_LOOCV": {
+      "MAE": 0.08893370818526858,
+      "RMSE": 0.1288148594662966,
+      "R2": 0.990713271589317,
+      "within_2sd": 0.8260869565217391
+    },
+    "kappa_family_holdout": {
+      "MAE": 0.09975013256851516,
+      "RMSE": 0.150442060642614,
+      "R2": 0.9873331285359455,
+      "within_2sd": 0.8695652173913043
+    },
+    "E_LOOCV": {
+      "MAE": 2.286951522038804,
+      "RMSE": 3.2022659813420087,
+      "R2": 0.9360804732211804,
+      "within_2sd": 0.8695652173913043
+    },
+    "E_family_holdout": {
+      "MAE": 2.500490326941961,
+      "RMSE": 3.385798163597884,
+      "R2": 0.9285436419074699,
+      "within_2sd": 0.9130434782608695
+    }
+  },
+  "training_table_sha256": "920e026542950fdefaedb3bd040fe60c2b34f6f7a02f549b86243ee896e283c0",
+  "script_sha256": "065106197fb3eb546f7affc91671a13a779a5e661ba862cdedbe07977d5bd585",
+  "rule": "batch of 2 by Monte-Carlo EHVI of the measured mean front, Kriging believer; candidates inside the training range, excluding EPJ/CMS and training geometries and their x<->y transposes",
+  "interpretation": "PROSPECTIVE GP-selected design cells, frozen before any MD"
+}
