@@ -68,7 +68,7 @@ python analysis/reduce_run.py --stress stress_strain_E_4x3_d2_seed12345.dat
 
 **Cell names:** in `E_4x3_d2`, the pore measures 4 × 3 unit cells and the second pore is shifted by 2 unit cells along x and y. `bulk_si` is the pristine cell; DES3 and DES4 are the two designed cells. **Units:** κ_z in W m⁻¹ K⁻¹, E_x in GPa, lengths in unit cells (5.431 Å) unless the column name gives a unit.
 
-`design/frozen_predictions.sha256` and `tersoff/FROZEN_MD5.txt` list the files recorded before the simulations. The listed files given here are unchanged, so they keep their original names and notes. The others are available on request (original design script, job scripts), except `SiCGe.tersoff`, which comes with LAMMPS.
+`design/frozen_predictions.sha256` and `tersoff/FROZEN_MD5.txt` list the files recorded before the simulations. The listed files given here are unchanged, so they keep their original names and notes. There is one exception: the name of an internal file was removed from `tersoff/RULES_FROZEN.md` on 24 December 2026. Its listed checksum is that of the original, which is available on request. The others are available on request (original design script, job scripts), except `SiCGe.tersoff`, which comes with LAMMPS.
 
 ## Contact
 

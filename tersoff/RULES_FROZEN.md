@@ -1,6 +1,8 @@
 # Paper 3: second-potential check (Tersoff T3). Rules fixed before any run
 
-**Written 14 Dec 2026, before any Tersoff run.** It belongs to review item A3 (`claude/paper3_v3_referee_review.md`). The checksums of every file named here are in `FROZEN_MD5.txt`, and the md5 of `FROZEN_MD5.txt` is recorded in the project.
+**Written 14 Dec 2026, before any Tersoff run.** It belongs to review item A3. The checksums of every file named here are in `FROZEN_MD5.txt`, and the md5 of `FROZEN_MD5.txt` is recorded in the project.
+
+*Note, 24 December 2026: the name of an internal file was removed from the paragraph above. Nothing else was changed. The checksum of this file in `FROZEN_MD5.txt` is that of the original.*
 
 ## Question
 

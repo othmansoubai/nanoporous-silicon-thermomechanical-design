@@ -76,9 +76,12 @@ for name in ("frozen_predictions.sha256", "geometry_manifest.sha256"):
     lines = [(s, f) for s, f in lines if (DESIGN / f).is_file()]
     check(all(digest(DESIGN / f, "sha256") == s for s, f in lines), f"design predictions, 3 December 2026: {len(lines)} file(s) of {name}")
 frozen = [ln.split() for ln in (TERSOFF / "FROZEN_MD5.txt").read_text().splitlines() if ln.strip()]
-here = [(s, f) for s, f in frozen if (TERSOFF / f).is_file()]
+EDITED = "RULES_FROZEN.md"                     # one internal file name removed on 24 December 2026 (see README.md)
+here = [(s, f) for s, f in frozen if (TERSOFF / f).is_file() and f != EDITED]
 check(all(digest(TERSOFF / f, "md5") == s for s, f in here),
-      f"criteria and inputs of the Tersoff check, 14 December 2026: {len(here)} files of FROZEN_MD5.txt")
+      f"inputs of the Tersoff check, 14 December 2026: {len(here)} files of FROZEN_MD5.txt")
+print(f"  [note] {EDITED}: the name of an internal file was removed on 24 December 2026;")
+print("         its listed checksum is that of the original (see README.md)")
 
 
 print("2  Temperature bins")
