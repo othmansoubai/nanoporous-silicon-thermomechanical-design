@@ -1,0 +1,172 @@
+# ============================================================
+# Parametric NEMD Muller-Plathe - Porous Silicon, Nz = 96
+# ============================================================
+# Longer cell (N_z = 96) for the cell-length check of the article. Same commands
+# as in.nemd_porous_20bin except for the box length, the number of pore slices
+# (12 + 12) and the 20 slabs of 26.07 A.
+#
+# Architecture (12 periods of 8 lattice constants):
+#   12 x Pore-A slices, 12 x Pore-B slices, tiling z = 0 to 96
+#   Pore A occupies x-y quadrant: [pAxlo,pAxhi] x [pAylo,pAyhi]
+#   Pore B occupies x-y quadrant: [pBxlo,pBxhi] x [pBylo,pByhi]
+#
+# All coordinates in LATTICE UNITS (unit cells), a = 5.431 Angstrom
+#
+# Usage:
+#   lmp -var seed   12345 \
+#       -var label  E_4x3_d2_long20 \
+#       -var pAxlo  0 -var pAxhi  4 -var pAylo  0 -var pAyhi  3 \
+#       -var pBxlo  2 -var pBxhi  6 -var pBylo  2 -var pByhi  5 \
+#       -in in.nemd_long_20slabs
+# ============================================================
+
+# -- NEMD parameters -----------------------------------------
+variable T0      equal 300.0
+variable dt      equal 0.001
+variable teq     equal 50.0        # equilibration time (ps)
+variable tswitch equal 20.0        # NVT->NVE switch time (ps)
+variable tnemd   equal 500.0       # production time (ps)
+variable Neq     equal ${teq}/${dt}
+variable Nswitch equal ${tswitch}/${dt}
+variable Nnemd   equal ${tnemd}/${dt}
+variable Nswap   equal 100
+variable Nslabs  equal 20
+variable Nthermo equal 10000
+
+# -- Build structure -----------------------------------------
+units     metal
+dimension 3
+boundary  p p p
+atom_style atomic
+
+lattice   diamond 5.431
+region    box block 0 8 0 8 0 96
+create_box 1 box
+create_atoms 1 box
+mass      1 28.0855
+
+variable natoms_init equal count(all)
+print ">>> ATOMS_INIT: ${natoms_init}"
+print ">>> NZ: 96   PERIODS: 12"
+
+# -- Delete pore A (12 slices along z) -----------------------
+# Each slice: x=[pAxlo,pAxhi], y=[pAylo,pAyhi], z=4 cells wide
+region pA1 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi}  0  4 units lattice
+region pA2 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi}  8 12 units lattice
+region pA3 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 16 20 units lattice
+region pA4 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 24 28 units lattice
+region pA5 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 32 36 units lattice
+region pA6 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 40 44 units lattice
+region pA7 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 48 52 units lattice
+region pA8 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 56 60 units lattice
+region pA9 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 64 68 units lattice
+region pA10 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 72 76 units lattice
+region pA11 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 80 84 units lattice
+region pA12 block ${pAxlo} ${pAxhi} ${pAylo} ${pAyhi} 88 92 units lattice
+
+group dA1 region pA1
+group dA2 region pA2
+group dA3 region pA3
+group dA4 region pA4
+group dA5 region pA5
+group dA6 region pA6
+group dA7 region pA7
+group dA8 region pA8
+group dA9 region pA9
+group dA10 region pA10
+group dA11 region pA11
+group dA12 region pA12
+group allA union dA1 dA2 dA3 dA4 dA5 dA6 dA7 dA8 dA9 dA10 dA11 dA12
+
+# -- Delete pore B (12 slices along z, offset from A) ------
+region pB1 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi}  4  8 units lattice
+region pB2 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 12 16 units lattice
+region pB3 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 20 24 units lattice
+region pB4 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 28 32 units lattice
+region pB5 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 36 40 units lattice
+region pB6 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 44 48 units lattice
+region pB7 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 52 56 units lattice
+region pB8 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 60 64 units lattice
+region pB9 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 68 72 units lattice
+region pB10 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 76 80 units lattice
+region pB11 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 84 88 units lattice
+region pB12 block ${pBxlo} ${pBxhi} ${pBylo} ${pByhi} 92 96 units lattice
+
+group dB1 region pB1
+group dB2 region pB2
+group dB3 region pB3
+group dB4 region pB4
+group dB5 region pB5
+group dB6 region pB6
+group dB7 region pB7
+group dB8 region pB8
+group dB9 region pB9
+group dB10 region pB10
+group dB11 region pB11
+group dB12 region pB12
+group allB union dB1 dB2 dB3 dB4 dB5 dB6 dB7 dB8 dB9 dB10 dB11 dB12
+
+# -- Delete all pore atoms -------------------------------------
+group alldel union allA allB
+delete_atoms group alldel
+
+# -- Report actual porosity -------------------------------------
+# Use v_ prefix for dynamic evaluation
+variable natoms equal count(all)
+variable ndel   equal v_natoms_init-v_natoms
+variable phi    equal 1.0*v_ndel/v_natoms_init*100.0
+print ">>> ATOMS: bulk=${natoms_init}  remaining=${natoms}"
+print ">>> ACTUAL POROSITY: ${phi} %"
+print ">>> LABEL: ${label}  SEED: ${seed}"
+
+# -- Forcefield ------------------------------------------------
+pair_style sw
+pair_coeff * * Si.sw Si
+
+# -- Minimize + equilibrate ------------------------------------
+minimize 1.0e-8 1.0e-8 1000 10000
+velocity all create ${T0} ${seed} dist gaussian
+
+fix eq all nvt temp ${T0} ${T0} 0.1
+thermo ${Nthermo}
+thermo_style custom step temp pe ke etotal press density
+run ${Neq}
+unfix eq
+
+print ">>> EQUILIBRATION COMPLETE"
+
+# -- NVT -> NVE switch ------------------------------------------
+fix nve all nve
+run ${Nswitch}
+reset_timestep 0
+
+# -- NEMD production (Muller-Plathe) ----------------------------
+# $(lz/20) divides the ACTUAL box length, so this gives 20 slabs at any Nz.
+compute layers all chunk/atom bin/1d z lower $(lz/20) units box
+fix tprof all ave/chunk 100 100 10000 layers temp &
+    file temp_profile_${label}_seed${seed}.dat
+
+fix mp all thermal/conductivity ${Nswap} z ${Nslabs}
+
+# Log energy transferred every Nthermo steps -> used by analyze_kappa.py
+variable E_xfr equal f_mp
+fix E_log all ave/time ${Nthermo} 1 ${Nthermo} v_E_xfr &
+    file e_transfer_${label}_seed${seed}.dat
+
+variable elapsed_ps equal step*${dt}
+thermo ${Nthermo}
+thermo_style custom step v_elapsed_ps temp pe ke etotal press f_mp
+
+run ${Nnemd}
+
+# -- Summary ----------------------------------------------------
+variable E_total  equal f_mp
+variable Lx_m     equal lx*1e-10
+variable Ly_m     equal ly*1e-10
+variable A_cross  equal ${Lx_m}*${Ly_m}
+variable t_prod_s equal ${Nnemd}*${dt}*1e-12
+
+print ">>> FINAL E_TRANSFERRED (eV): ${E_total}"
+print ">>> CROSS-SECTION A (m^2): ${A_cross}"
+print ">>> PRODUCTION TIME (s): ${t_prod_s}"
+print ">>> DONE: ${label} seed=${seed}"

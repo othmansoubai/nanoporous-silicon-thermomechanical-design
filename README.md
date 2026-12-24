@@ -1,37 +1,75 @@
-# Nanoporous silicon: thermal conductivity and directional stiffness
+# Thermal conductivity and directional stiffness of nanoporous silicon
 
-Data, LAMMPS inputs and scripts for the article
+Data and code to reproduce the article
 
-> O. Soubai, Y. Abouelhanoune, M. Taibi, *Geometry-controlled thermal conductivity and directional stiffness in nanoporous silicon: molecular dynamics and prospective surrogate-guided design*.
+> O. Soubai, Y. Abouelhanoune, M. Taibi, *Geometry-controlled thermal conductivity and directional stiffness in nanoporous silicon: molecular dynamics and prospective surrogate-guided design* (not yet published).
 
-The article is not published yet. Its reference will be added here.
+The study computes the thermal conductivity κ_z and Young's modulus E_x of silicon cells with two alternating rectangular pores by molecular dynamics (24 cells, three runs each). A Gaussian-process model then selects two new cells, whose predictions were recorded before they were simulated.
 
-**Everything that belongs to the article is in [`article/`](article/). Start with [`article/README.md`](article/README.md).**
+## Contents
 
-## What the article studies
+| Folder | Contents |
+|---|---|
+| `inputs/` | LAMMPS input files, and `make_commands.py`, which prints the command of every run |
+| `analysis/` | scripts that turn the LAMMPS output into the tables and figures |
+| `data/` | results of every run |
+| `design/` | predictions of the two designed cells, recorded on 3 December 2026 |
+| `tersoff/` | criteria and inputs of the check with the Tersoff potential, recorded on 14 December 2026 |
+| `verify.py` | recomputes the main numbers of the article from `data/` |
 
-- 24 silicon cells of 8 × 8 × 48 unit cells: one pristine cell and 23 porous cells with two alternating rectangular pores.
-- For each cell, the thermal conductivity along z (κ_z, reverse non-equilibrium molecular dynamics) and Young's modulus along x (E_x, tensile simulations), with three independent runs each.
-- Two further cells, DES3 and DES4, selected by a Gaussian-process model. Their predictions were recorded with checksums on 3 December 2026, before the cells were simulated.
-
-## Check the numbers
+## Reproduce the results
 
 ```bash
-python -m pip install numpy scipy
-python article/verify_article.py
+python -m pip install -r requirements.txt
 ```
 
-The script recomputes κ_z of every run from its temperature profile, then the main numbers of the article, and ends with `ALL CHECKS PASSED`. It takes a few seconds and writes nothing.
+**1. Check the numbers of the article** (a few seconds)
 
-## The other folders: earlier dataset (October–November 2026)
+```bash
+python verify.py
+```
 
-`analysis/`, `data/`, `docs/`, `figures/`, `geometry/` and `inputs/` hold the dataset published here before the article: 17 geometries, the cell INV1 and four orientation cells. They are kept unchanged, as a record and because the design script of the article reads some of these files. Their description is in [`README_dataset_2026-11.md`](README_dataset_2026-11.md).
+**2. Repeat the Gaussian-process validation and the design** (about 10 s)
 
-- **Used in the article:** the pristine cell, INV1 and the four orientation cells (ORI25, ORI35). The predictions recorded before the simulation of the orientation cells and of DES1 and DES2 are in [`data/frozen_predictions/`](data/frozen_predictions/).
-- **Not used in the article:** the 16 other porous geometries.
+```bash
+python analysis/surrogate.py
+```
 
-## Contact and reuse
+**3. Draw the figures and print the statistics**
 
-ELLIT Lab, EST Tetouan, Abdelmalek Essaadi University, Morocco. Corresponding author: Othman Soubai, othman.soubai@etu.uae.ac.ma.
+```bash
+python analysis/make_figures.py
+python analysis/results_statistics.py
+```
 
-No licence has been chosen yet. Please contact the corresponding author before reusing the data or the code. `Si.sw` is the Stillinger–Weber parameter file distributed with LAMMPS.
+**4. Run the simulations again** (LAMMPS, version of 2 August 2023 in the article)
+
+```bash
+python inputs/make_commands.py --cell E_4x3_d2          # prints the commands
+python analysis/reduce_run.py --profile temp_profile_E_4x3_d2_seed12345.dat --energy e_transfer_E_4x3_d2_seed12345.dat
+python analysis/reduce_run.py --stress stress_strain_E_4x3_d2_seed12345.dat
+```
+
+`reduce_run.py` gives the values of one line of `data/runs.csv`. The maps of Figs. 4 and 6 come from `temperature_maps.py` and `stress_maps.py`, and the elastic constants at 0 K from `elastic_constants.py`. Each script explains its use at the top of the file.
+
+## Data
+
+| File | Results | In the article |
+|---|---|---|
+| `cells.csv` | geometry, descriptors and mean values of the 24 cells | Table 1 |
+| `runs.csv` | κ_z, E_x, fit quality, temperature and energy of the 78 runs | Table 1, Sections 2.2 and 2.3 |
+| `temperature_profiles.csv` | averaged temperature profile and heat rate of 96 runs | Section 2.2 |
+| `kappa_conventions.csv` | κ_z with other fit windows and averaging times | Table S1 |
+| `cell_length.csv` | κ_z of the longer cells | Table S2 |
+| `tersoff.csv`, `elastic_constants_0K.csv` | second potential | Tables S5 and S6 |
+| `maps/` | temperature and stress maps | Figs. 4 and 6 |
+| `design/model_validation.csv` | cross-validation of the Gaussian process | Table 3 |
+| `design/design_results.csv` | predictions against simulations | Table 2 |
+
+**Cell names:** in `E_4x3_d2`, the pore measures 4 × 3 unit cells and the second pore is shifted by 2 unit cells along x and y. `bulk_si` is the pristine cell; DES3 and DES4 are the two designed cells. **Units:** κ_z in W m⁻¹ K⁻¹, E_x in GPa, lengths in unit cells (5.431 Å) unless the column name gives a unit.
+
+`design/frozen_predictions.sha256` and `tersoff/FROZEN_MD5.txt` list the files recorded before the simulations. The listed files given here are unchanged, so they keep their original names and notes. The others are available on request (original design script, job scripts), except `SiCGe.tersoff`, which comes with LAMMPS.
+
+## Contact
+
+Raw simulation output is available on reasonable request: Othman Soubai, othman.soubai@etu.uae.ac.ma, ELLIT Lab, EST Tetouan, Abdelmalek Essaadi University, Morocco.
